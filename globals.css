@@ -1,0 +1,5 @@
+/* app/globals.css - Links the existing styling architecture to the Next.js application */
+
+@import "../index.css";
+@import "../canvas.css";
+@import "../components.css";

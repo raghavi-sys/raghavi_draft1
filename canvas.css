@@ -1,0 +1,197 @@
+/* Canvas specific overlays and controls */
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Keyboard controls panel (Bottom-Left) */
+.controls-guide-panel {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  max-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(13, 6, 43, 0.85);
+  border: 1px solid rgba(255, 0, 127, 0.3);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.controls-guide-title {
+  font-family: var(--font-retro);
+  font-size: 10px;
+  color: var(--neon-pink);
+  text-shadow: var(--shadow-neon-pink);
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.keys-display {
+  display: flex;
+  gap: 4px;
+}
+
+.key-cap {
+  font-family: var(--font-retro);
+  font-size: 9px;
+  background: #251b4f;
+  color: #fff;
+  border: 1px solid var(--neon-cyan);
+  box-shadow: 0 2px 0 var(--neon-cyan);
+  padding: 5px 7px;
+  border-radius: 4px;
+  text-align: center;
+  min-width: 24px;
+}
+
+.key-cap.wide {
+  min-width: 70px;
+}
+
+.action-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Mobile Joystick Container (Bottom-Right / Left on mobile) */
+#mobile-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: none; /* Dynamic display based on touch detection in JS */
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.joystick-wrapper {
+  width: 110px;
+  height: 110px;
+  background: rgba(20, 10, 50, 0.6);
+  border: 2px solid var(--neon-cyan);
+  border-radius: 50%;
+  position: relative;
+  touch-action: none;
+  box-shadow: var(--shadow-neon-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joystick-knob {
+  width: 44px;
+  height: 44px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  position: absolute;
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.8);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mobile-action-btn {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: rgba(255, 0, 127, 0.7);
+  border: 2px solid var(--neon-pink);
+  color: #fff;
+  font-family: var(--font-retro);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-neon-pink);
+  cursor: pointer;
+  touch-action: none;
+  text-shadow: 0 0 5px #000;
+}
+
+.mobile-action-btn:active {
+  background: var(--neon-pink);
+  transform: scale(0.95);
+}
+
+/* HUD Location Badge (Top-Center) */
+.hud-location-badge {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 20px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+  justify-content: center;
+  background: rgba(5, 2, 18, 0.85);
+  border: 1px solid var(--neon-purple);
+  box-shadow: 0 0 15px rgba(157, 0, 255, 0.3);
+}
+
+.location-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--neon-cyan);
+  border-radius: 50%;
+  box-shadow: var(--shadow-neon-cyan);
+  animation: beacon 1.5s infinite ease-in-out;
+}
+
+.location-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-main);
+}
+
+@keyframes beacon {
+  0% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.5; }
+}
+
+/* Media Queries for Responsive HUD */
+@media (max-width: 768px) {
+  .controls-guide-panel {
+    display: none; /* Hide on mobile to save screen space */
+  }
+  
+  .hud-location-badge {
+    top: auto;
+    bottom: 150px; /* Shift up to not overlap joystick */
+    width: 90%;
+  }
+
+  .hud-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .top-menu-actions {
+    width: 100%;
+  }
+  
+  .btn-neon {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}

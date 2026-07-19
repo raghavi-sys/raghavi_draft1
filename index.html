@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SCE Fresher Hub - Student POV Campus</title>
+  <meta name="description" content="An interactive 3D retro campus walker, student-POV survival guide, and NGL-style anonymous board for Saranathan College of Engineering freshers.">
+  
+  <!-- CSS Imports -->
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="canvas.css">
+  <link rel="stylesheet" href="components.css">
+
+  <!-- Import Map for Three.js ES module -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.150.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loader-logo">SCE FRESHER HUB</div>
+    <div style="font-size: 13px; font-weight: 500; letter-spacing: 2px; color: var(--neon-cyan);">STUDENT-POV CAMPUS</div>
+    <div class="loader-bar-container">
+      <div class="loader-bar"></div>
+    </div>
+    <div class="loader-status">Initializing WebGL Context...</div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="app-container">
+    <!-- WebGL Canvas target -->
+    <div id="canvas-container"></div>
+
+    <!-- HUD OVERLAY LAYER -->
+    <div id="hud-container">
+      <!-- HUD Header -->
+      <div class="hud-header hud-element">
+        <div class="brand">
+          <div class="brand-title">SARANATHAN COLLEGE</div>
+          <div class="brand-subtitle">Fresher Navigator v1.0</div>
+        </div>
+        <div class="top-menu-actions">
+          <!-- Notification Bell Badge -->
+          <div class="notif-badge-wrapper" id="notif-bell-wrapper" style="display: none;">
+            <button class="btn-icon-glowing" id="btn-hud-notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </button>
+            <span class="notif-badge" id="hud-notif-count" style="display: none;">0</span>
+          </div>
+
+          <button class="btn-neon secondary" id="btn-hud-auth">Sign In</button>
+          
+          <button class="btn-neon" id="btn-open-menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            Fresher Menu
+          </button>
+        </div>
+      </div>
+
+      <!-- HUD Top Center Location Badge -->
+      <div class="hud-location-badge">
+        <div class="location-dot"></div>
+        <div class="location-name" id="hud-active-location">Campus Grounds</div>
+      </div>
+
+      <!-- Center Proximity Prompt -->
+      <div class="proximity-prompt" id="hud-prompt-overlay">
+        <div class="prompt-badge">E</div>
+        <div class="prompt-text" id="prompt-action-text">OPEN ADMIN BLOCK</div>
+      </div>
+
+      <!-- Bottom HUD Panels -->
+      <!-- Keyboard controls guide (Desktop only) -->
+      <div class="controls-guide-panel hud-element">
+        <div class="controls-guide-title">NAVIGATION HELP</div>
+        <div class="controls-row">
+          <div class="keys-display">
+            <span class="key-cap">W</span>
+            <span class="key-cap">A</span>
+            <span class="key-cap">S</span>
+            <span class="key-cap">D</span>
+          </div>
+          <span class="action-label">Move Avatar</span>
+        </div>
+        <div class="controls-row">
+          <div class="keys-display">
+            <span class="key-cap wide">SPACE / CLICK</span>
+          </div>
+          <span class="action-label">Interact</span>
+        </div>
+      </div>
+
+      <!-- Mobile Joystick HUD (Touch devices only) -->
+      <div id="mobile-controls" class="hud-element">
+        <div class="joystick-wrapper" id="touch-joystick">
+          <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+        <div class="mobile-action-btn" id="touch-action-btn">ENTER</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCESSIBILITY SIDEBAR (FRESHER MENU) -->
+  <div class="sidebar-panel glass" id="fresher-sidebar">
+    <div class="sidebar-header">
+      <h3 class="sidebar-title">FRESHER MENU</h3>
+      <button class="btn-close" id="btn-close-menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="sidebar-content">
+      <!-- Onboarding -->
+      <button class="sidebar-category-btn" data-target="onboarding">
+        <div class="icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+            <line x1="9" y1="11" x2="15" y2="11"></line>
+          </svg>
+        </div>
+        <div class="btn-text-content">
+          <span class="btn-title">Survival Checklist</span>
+          <span class="btn-desc">ID cards, Wi-Fi keys, and senior tips</span>
+        </div>
+      </button>
+
+      <!-- Departments -->
+      <button class="sidebar-category-btn" data-target="academics">
+        <div class="icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path>
+          </svg>
+        </div>
+        <div class="btn-text-content">
+          <span class="btn-title">Department Insiders</span>
+          <span class="btn-desc">Lab secrets & placement prep guides</span>
+        </div>
+      </button>
+
+      <!-- Food Menu -->
+      <button class="sidebar-category-btn" data-target="food">
+        <div class="icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <div class="btn-text-content">
+          <span class="btn-title">Canteen & Mess Menu</span>
+          <span class="btn-desc">Canteen prices & daily mess scheduler</span>
+        </div>
+      </button>
+
+      <!-- Anonymous board -->
+      <button class="sidebar-category-btn" data-target="ngl">
+        <div class="icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="btn-text-content">
+          <span class="btn-title">Anonymous Q&A Board</span>
+          <span class="btn-desc">Submit queries & view confessions (NGL style)</span>
+        </div>
+      </button>
+
+      <!-- Mentorship Dashboard/Inbox (shown when logged in) -->
+      <button class="sidebar-category-btn" data-target="mentorship" id="sidebar-mentorship-btn" style="display: none;">
+        <div class="icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div class="btn-text-content">
+          <span class="btn-title" id="sidebar-mentorship-title">Mentorship Inbox</span>
+          <span class="btn-desc" id="sidebar-mentorship-desc">View replies & chat with seniors</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE MODALS -->
+  <!-- Modal 1: Onboarding Guide & Survival checklist -->
+  <div class="modal-overlay" id="modal-guide">
+    <div class="modal-window glass">
+      <div class="modal-header">
+        <h3 class="modal-title">SURVIVAL CHECKLIST & GUIDES</h3>
+        <button class="btn-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="guide-board-root"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Department insider tips -->
+  <div class="modal-overlay" id="modal-dept">
+    <div class="modal-window glass">
+      <div class="modal-header">
+        <h3 class="modal-title">DEPARTMENT INSIDER TIPS</h3>
+        <button class="btn-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="dept-board-root"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Canteen and hostel mess planner -->
+  <div class="modal-overlay" id="modal-canteen">
+    <div class="modal-window glass">
+      <div class="modal-header">
+        <h3 class="modal-title">CANTEEN & MESS SCHEDULER</h3>
+        <button class="btn-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="canteen-board-root"></div>
+    </div>
+  </div>
+
+  <!-- Modal 4: NGL Anonymous board -->
+  <div class="modal-overlay" id="modal-ngl">
+    <div class="modal-window glass">
+      <div class="modal-header">
+        <h3 class="modal-title">NGL ANONYMOUS BOARD</h3>
+        <button class="btn-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="ngl-board-root"></div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Authentication (Sign In / Register) -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal-window glass" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="auth-modal-title">CAMPUS NETWORK LOGIN</h3>
+        <button class="btn-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button class="auth-tab-btn active" id="tab-login-btn">SIGN IN</button>
+          <button class="auth-tab-btn" id="tab-signup-btn">REGISTER</button>
+        </div>
+        
+        <!-- Login Form -->
+        <form class="auth-form" id="auth-login-form">
+          <div class="form-group">
+            <label for="login-email">College Email</label>
+            <input type="email" class="auth-input" id="login-email" placeholder="student@saranathan.ac.in" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" class="auth-input" id="login-password" placeholder="••••••••" required>
+          </div>
+          <div class="auth-error" id="login-error-msg" style="display: none;"></div>
+          <button type="submit" class="btn-neon" style="align-self: center; margin-top: 10px;">Sign In</button>
+        </form>
+
+        <!-- Signup Form -->
+        <form class="auth-form" id="auth-signup-form" style="display: none;">
+          <div class="form-group">
+            <label for="signup-name">Full Name</label>
+            <input type="text" class="auth-input" id="signup-name" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-email">Email Address</label>
+            <input type="email" class="auth-input" id="signup-email" placeholder="name@saranathan.ac.in (or demo email)" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-password">Password</label>
+            <input type="password" class="auth-input" id="signup-password" placeholder="Min 6 characters" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-role">Are you a Junior or Senior?</label>
+            <select class="auth-select" id="signup-role" required>
+              <option value="junior">Junior Student (Freshman)</option>
+              <option value="senior">Senior Student (Mentor)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="signup-dept">Department</label>
+            <select class="auth-select" id="signup-dept" required>
+              <option value="CSE">CSE (Computer Science)</option>
+              <option value="ECE">ECE (Electronics & Comm)</option>
+              <option value="EEE">EEE (Electrical & Electronics)</option>
+              <option value="ICE">ICE (Instrumentation & Control)</option>
+              <option value="MECH">Mechanical Eng.</option>
+              <option value="CIVIL">Civil Eng.</option>
+              <option value="MBA">MBA (Management)</option>
+            </select>
+          </div>
+          <!-- Senior Domain Specialty (conditional) -->
+          <div class="form-group" id="signup-domain-group" style="display: none;">
+            <label for="signup-domain">Senior Domain Area</label>
+            <input type="text" class="auth-input" id="signup-domain" placeholder="e.g. Placements, Hostel Life, Coding Clubs">
+          </div>
+          <div class="auth-error" id="signup-error-msg" style="display: none;"></div>
+          <button type="submit" class="btn-neon" style="align-self: center; margin-top: 10px;">Register Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Mentorship Dashboard / Inbox -->
+  <div class="modal-overlay" id="modal-mentorship">
+    <div class="modal-window glass">
+      <div class="modal-header">
+        <h3 class="modal-title" id="mentorship-modal-title">MENTORSHIP INBOX</h3>
+        <button class="btn-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="mentorship-board-root">
+        <!-- Rendered dynamically by mentorship JS: list of queries, reply form or answer displays -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Real-time Follow-up Chat Room -->
+  <div class="modal-overlay" id="modal-chat-room">
+    <div class="modal-window glass" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="chat-room-title">MENTORSHIP REAL-TIME CHAT</h3>
+        <button class="btn-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="chat-room-container">
+          <div class="chat-room-messages" id="chat-room-feed">
+            <!-- Messages rendered dynamically -->
+          </div>
+          <form class="chat-room-input-area" id="chat-room-form">
+            <input type="text" class="saars-input" id="chat-room-text-input" placeholder="Type a message..." autocomplete="off" required>
+            <button type="submit" class="saars-send-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAARS FLOATING CHATBOT WIDGET -->
+  <div class="saars-widget hud-element">
+    <!-- Chat Panel -->
+    <div class="saars-chat-panel glass" id="saars-chat-panel">
+      <div class="saars-chat-header">
+        <div class="saars-title-wrapper">
+          <div class="saars-avatar-small">🧠</div>
+          <div class="saars-title-info">
+            <span class="saars-name">SAARS AI</span>
+            <span class="saars-status">Online</span>
+          </div>
+        </div>
+        <button class="btn-close" id="btn-close-saars">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="saars-messages" id="saars-messages-feed">
+        <div class="saars-msg assistant">
+          <p>Hello! I am <strong>SAARS</strong> (Smart AI Academic Response System). Ask me anything about Academics, Placements, Coding, Hostels, or general Saranathan campus life!</p>
+        </div>
+      </div>
+      
+      <!-- Suggested prompts slider -->
+      <div class="saars-suggested-prompts">
+        <div class="saars-prompt-chip" data-prompt="Which computer lab has the best AC?">🏢 Best Lab AC?</div>
+        <div class="saars-prompt-chip" data-prompt="What is the lunch rule at canteen?">🍔 Canteen Lunch Rule</div>
+        <div class="saars-prompt-chip" data-prompt="How do we prepare for placements?">💼 Placement Prep</div>
+        <div class="saars-prompt-chip" data-prompt="Tell me about Trichy Bus Terminal">🚌 Bus Terminal</div>
+      </div>
+      
+      <form class="saars-input-area" id="saars-chat-form">
+        <input type="text" class="saars-input" id="saars-text-input" placeholder="Ask SAARS about campus affairs..." autocomplete="off" required>
+        <button type="submit" class="saars-send-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </div>
+    
+    <!-- Toggle Button -->
+    <button class="saars-toggle-btn" id="saars-toggle-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Real-time Notification Toasts -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Load Socket.IO Client -->
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- App Entry Coordinator -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
